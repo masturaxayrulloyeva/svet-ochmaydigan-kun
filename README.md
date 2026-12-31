@@ -1,12 +1,13 @@
 # Svet o‘chmaydigan kun — 2027
 
-Dasturchilar va talabalar uchun 2027-yilgi iliq Yangi yil tabrik veb-ilovasi.  
+Dasturchilar va uyga qaytgan talabalar uchun 2027-yilgi iliq Yangi yil tabrik veb-ilovasi.  
 Stek: **React 19 + TypeScript + Vite + Tailwind CSS**.
 
 ## Imkoniyatlar
 
-- **URL & Share State:** `?name=Aziz&mode=frontend` (`student`, `frontend`, `backend`, `ops`) parametrlarini o‘qiydi, ulashiladigan havolani jonli yangilaydi va Web Share API (bo‘lmasa clipboard) orqali ulashadi.
-- **Terminal + Kartochka rejimi:** Tabiiy tungi terminal logi bilan ochiladi; `Skip`, `Enter` yoki `Esc` orqali darhol tabrik kartasiga o‘tish mumkin.
+- **Bitta umumiy tabrik + `?name=`:** `?name=Aziz` parametrini o‘qiydi, ulashiladigan havolani jonli yangilaydi va Web Share API (bo‘lmasa clipboard) orqali ulashadi.
+- **Terminal + Kartochka rejimi:** Qishloq interneti, sovuq, svet va choy haqidagi qisqa terminal logi bilan ochiladi; `Skip`, `Enter` yoki `Esc` orqali darhol kartaga o‘tadi.
+- **"Yana bitta hazil":** Qisqa, real hayotiy punchline'larni bir bosishda almashtiradi.
 - **"Svet o‘chsa rezerv" paneli:** Tabrikni 1 bosishda nusxalash, 3 qadamli tezkor checklist (`localStorage`) va 2027-yil uchun 1 ta "kamaytirish niyati"ni tanlash/saqlash.
 - **Dark/Light tema va qulaylik:** `T` tugmasi bilan tema almashadi, 300px mobil ekranda ham toza ishlaydi, qor/uchqun animatsiyasi `prefers-reduced-motion` va `visibilitychange` ni hurmat qiladi.
 
@@ -24,12 +25,19 @@ npm run build
 npm run preview
 ```
 
-> `vite.config.ts` da `base` sukut bo‘yicha `/svet-ochmaydigan-kun/` qilib sozlangan (zarur bo‘lsa `VITE_BASE_PATH` muhit o‘zgaruvchisi orqali o‘zgartirish mumkin).
+### Muhit o‘zgaruvchilari (ixtiyoriy)
 
-## GitHub’ga yuklash va GitHub Pages’ni yoqish
+- `VITE_SHARE_URL` — ulashiladigan link uchun asosiy domen (masalan, `https://svet-ochmaydigan-kun.vercel.app`). Ko‘rsatilmasa `window.location.origin + import.meta.env.BASE_URL` ishlatiladi.
+- `VITE_BASE_PATH` — build `base` yo‘li. Vercel’da va mahalliy buildda sukut bo‘yicha `'/'`, GitHub Actions Pages deploy’da esa `'/svet-ochmaydigan-kun/'` ishlatiladi.
 
-1. GitHub’da `svet-ochmaydigan-kun` nomli yangi bo‘sh repository yarating.
-2. Loyiha papkasida quyidagi buyruqlarni bajaring:
+## Vercel yoki GitHub Pages’ga deploy qilish
+
+### Vercel
+1. Repository’ni Vercel’ga ulang — `vite.config.ts` avtomatik `base: '/'` bilan yig‘adi.
+2. Istasangiz `VITE_SHARE_URL` ga tayyor Vercel manzilingizni kiriting.
+
+### GitHub Pages
+1. GitHub’da `svet-ochmaydigan-kun` nomli repository yarating va kodni yuklang:
 
 ```bash
 git init
@@ -40,6 +48,5 @@ git remote add origin https://github.com/<USERNAME>/svet-ochmaydigan-kun.git
 git push -u origin main
 ```
 
-3. GitHub repository sahifasida **Settings → Pages** bo‘limiga kiring.
-4. **Build and deployment → Source** qismidan **GitHub Actions** ni tanlang.
-5. `.github/workflows/deploy.yml` avtomatik ravishda loyihani build qiladi va bir necha daqiqada `https://<USERNAME>.github.io/svet-ochmaydigan-kun/` manzilida e’lon qiladi.
+2. **Settings → Pages → Build and deployment → Source** dan **GitHub Actions** ni tanlang.
+3. `.github/workflows/deploy.yml` loyihani avtomatik build qilib e’lon qiladi.

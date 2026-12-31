@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, SkipForward } from 'lucide-react';
-import { buildTerminalLogs, type GreetingMode } from '../data/greetings';
+import { buildTerminalLogs } from '../data/greetings';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface TerminalIntroProps {
   name: string;
-  mode: GreetingMode;
   onFinish: () => void;
 }
 
-export function TerminalIntro({ name, mode, onFinish }: TerminalIntroProps) {
+export function TerminalIntro({ name, onFinish }: TerminalIntroProps) {
   const reducedMotion = usePrefersReducedMotion();
-  const logs = useMemo(() => buildTerminalLogs(name, mode), [name, mode]);
+  const logs = useMemo(() => buildTerminalLogs(name), [name]);
   const [visibleCount, setVisibleCount] = useState<number>(() =>
     reducedMotion ? logs.length : 1,
   );
@@ -116,8 +115,15 @@ export function TerminalIntro({ name, mode, onFinish }: TerminalIntroProps) {
         {/* Action footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-800/90 bg-stone-900/60 px-3 py-3 sm:px-5">
           <p className="text-[11px] text-stone-400 sm:text-xs">
-            Darhol o‘tish uchun <kbd className="rounded bg-stone-800 px-1.5 py-0.5 font-mono text-[10px] text-stone-200">Enter</kbd> yoki{' '}
-            <kbd className="rounded bg-stone-800 px-1.5 py-0.5 font-mono text-[10px] text-stone-200">Esc</kbd> bosing
+            Darhol o‘tish uchun{' '}
+            <kbd className="rounded bg-stone-800 px-1.5 py-0.5 font-mono text-[10px] text-stone-200">
+              Enter
+            </kbd>{' '}
+            yoki{' '}
+            <kbd className="rounded bg-stone-800 px-1.5 py-0.5 font-mono text-[10px] text-stone-200">
+              Esc
+            </kbd>{' '}
+            bosing
           </p>
 
           <button

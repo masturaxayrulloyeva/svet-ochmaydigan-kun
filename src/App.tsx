@@ -5,6 +5,7 @@ import { GreetingCard } from './components/GreetingCard';
 import { HeaderBar } from './components/HeaderBar';
 import { ReservePanel } from './components/ReservePanel';
 import { TerminalIntro } from './components/TerminalIntro';
+import { PUNCHLINES } from './data/greetings';
 import { useTheme } from './hooks/useTheme';
 import { useUrlState } from './hooks/useUrlState';
 
@@ -12,8 +13,9 @@ type AppStage = 'terminal' | 'card';
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const { name, mode, setName, setMode, shareUrl } = useUrlState();
+  const { name, setName, shareUrl, isLocalShareUrl } = useUrlState();
   const [stage, setStage] = useState<AppStage>('terminal');
+  const [punchlineIndex, setPunchlineIndex] = useState(0);
 
   const handleFinishTerminal = useCallback(() => {
     setStage('card');
@@ -22,6 +24,12 @@ export function App() {
   const handleReplayTerminal = useCallback(() => {
     setStage('terminal');
   }, []);
+
+  const handleNextPunchline = useCallback(() => {
+    setPunchlineIndex((prev) => (prev + 1) % PUNCHLINES.length);
+  }, []);
+
+  const currentPunchline = PUNCHLINES[punchlineIndex % PUNCHLINES.length];
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip">
@@ -42,21 +50,18 @@ export function App() {
 
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-3 py-4 sm:px-6 sm:py-6">
         {stage === 'terminal' ? (
-          <TerminalIntro
-            name={name}
-            mode={mode}
-            onFinish={handleFinishTerminal}
-          />
+          <TerminalIntro name={name} onFinish={handleFinishTerminal} />
         ) : (
           <div className="space-y-4 sm:space-y-5">
             <GreetingCard
               name={name}
-              mode={mode}
               shareUrl={shareUrl}
+              isLocalShareUrl={isLocalShareUrl}
+              punchlineIndex={punchlineIndex}
+              onNextPunchline={handleNextPunchline}
               onNameChange={setName}
-              onModeChange={setMode}
             />
-            <ReservePanel name={name} mode={mode} />
+            <ReservePanel name={name} punchline={currentPunchline} />
           </div>
         )}
       </main>

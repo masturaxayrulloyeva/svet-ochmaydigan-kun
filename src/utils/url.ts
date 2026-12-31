@@ -1,38 +1,49 @@
-import { DEFAULT_MODE, MODES_ORDER, type GreetingMode } from '../data/greetings';
-
-export function isValidMode(value: string | null): value is GreetingMode {
-  return value !== null && MODES_ORDER.includes(value as GreetingMode);
-}
-
-export function readUrlParams(): { name: string; mode: GreetingMode } {
-  if (typeof window === 'undefined') {
-    return { name: '', mode: DEFAULT_MODE };
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const rawName = params.get('name') ?? '';
-  const rawMode = params.get('mode');
-
-  return {
-    name: rawName.slice(0, 40),
-    mode: isValidMode(rawMode) ? rawMode : DEFAULT_MODE,
-  };
-}
-
-export function buildShareUrl(name: string, mode: GreetingMode): string {
+export function readNameParam(): string {
   if (typeof window === 'undefined') {
     return '';
   }
 
-  const url = new URL(window.location.href);
-  const trimmedName = name.trim().slice(0, 40);
+  const params = new URLSearchParams(window.location.search);
+  return (params.get('name') ?? '').slice(0, 40);
+}
 
-  if (trimmedName) {
-    url.searchParams.set('name', trimmedName);
-  } else {
-    url.searchParams.delete('name');
+export function getShareUrl(name: string): string {
+  const configuredBase = import.meta.env.VITE_SHARE_URL?.trim();
+  const fallbackBase =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${import.meta.env.BASE_URL}`
+      : '';
+
+  const baseRaw = configuredBase || fallbackBase;
+  if (!baseRaw) {
+    return '';
   }
 
-  url.searchParams.set('mode', mode);
-  return url.toString();
+  try {
+    const url = new URL(baseRaw);
+    url.search = '';
+    url.hash = '';
+
+    const trimmedName = name.trim().slice(0, 40);
+    if (trimmedName) {
+      url.searchParams.set('name', trimmedName);
+    }
+
+    return url.toString();
+  } catch {
+    return baseRaw;
+  }
+}
+
+export function isLocalhostUrl(urlString: string): boolean {
+  if (!urlString) {
+    return false;
+  }
+
+  try {
+    const { hostname } = new URL(urlString);
+    return hostname === 'localhost' || hostname === '127.0.0.1';
+  } catch {
+    return urlString.includes('localhost') || urlString.includes('127.0.0.1');
+  }
 }

@@ -1,4 +1,4 @@
-import { MODE_CONTENT, type GreetingMode } from '../data/greetings';
+import { GREETING_CONTENT, PUNCHLINES } from '../data/greetings';
 
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
@@ -34,14 +34,13 @@ export interface ShareResult {
 export async function shareOrCopyLink(params: {
   url: string;
   name: string;
-  mode: GreetingMode;
 }): Promise<ShareResult> {
-  const { url, name, mode } = params;
+  const { url, name } = params;
   const trimmed = name.trim();
   const title = trimmed
     ? `${trimmed} uchun — Svet o‘chmaydigan kun (2027)`
     : 'Svet o‘chmaydigan kun — 2027';
-  const text = `${MODE_CONTENT[mode].headline} ${MODE_CONTENT[mode].closingToast}`;
+  const text = `${GREETING_CONTENT.headline} ${GREETING_CONTENT.closingLine}`;
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
@@ -61,26 +60,25 @@ export async function shareOrCopyLink(params: {
 
 export function formatGreetingForCopy(params: {
   name: string;
-  mode: GreetingMode;
+  punchline?: string;
   intention?: string;
 }): string {
-  const { name, mode, intention } = params;
-  const content = MODE_CONTENT[mode];
+  const { name, punchline, intention } = params;
   const greetingLine = name.trim()
-    ? `Salom, ${name.trim()}! Yangi 2027-yil muborak bo‘lsin.`
-    : 'Yangi 2027-yil muborak bo‘lsin!';
+    ? `Salom, ${name.trim()}! Yangi 2027-yil muborak!`
+    : 'Yangi 2027-yil muborak!';
 
   const lines = [
-    `Svet o‘chmaydigan kun — 2027`,
+    'Svet o‘chmaydigan kun — 2027',
     '',
     greetingLine,
-    content.headline,
+    GREETING_CONTENT.headline,
     '',
-    content.realityLine,
+    punchline || PUNCHLINES[0],
     '',
-    ...content.warmMessage,
+    ...GREETING_CONTENT.warmWishes,
     '',
-    content.closingToast,
+    GREETING_CONTENT.closingLine,
   ];
 
   if (intention && intention.trim()) {

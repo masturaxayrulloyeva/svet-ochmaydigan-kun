@@ -1,37 +1,40 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type GreetingMode } from '../data/greetings';
-import { buildShareUrl, readUrlParams } from '../utils/url';
+import { getShareUrl, isLocalhostUrl, readNameParam } from '../utils/url';
 
 export function useUrlState() {
-  const [initial] = useState(() => readUrlParams());
-  const [name, setNameState] = useState<string>(initial.name);
-  const [mode, setModeState] = useState<GreetingMode>(initial.mode);
+  const [name, setNameState] = useState<string>(() => readNameParam());
 
   const setName = useCallback((nextName: string) => {
     setNameState(nextName.slice(0, 40));
   }, []);
 
-  const setMode = useCallback((nextMode: GreetingMode) => {
-    setModeState(nextMode);
-  }, []);
-
-  const shareUrl = useMemo(() => buildShareUrl(name, mode), [name, mode]);
+  const shareUrl = useMemo(() => getShareUrl(name), [name]);
+  const isLocalShareUrl = useMemo(() => isLocalhostUrl(shareUrl), [shareUrl]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !shareUrl) {
+    if (typeof window === 'undefined') {
       return;
     }
-    const current = window.location.href;
-    if (current !== shareUrl) {
-      window.history.replaceState(null, '', shareUrl);
+
+    const browserUrl = new URL(window.location.href);
+    const trimmedName = name.trim().slice(0, 40);
+
+    browserUrl.searchParams.delete('mode');
+    if (trimmedName) {
+      browserUrl.searchParams.set('name', trimmedName);
+    } else {
+      browserUrl.searchParams.delete('name');
     }
-  }, [shareUrl]);
+
+    const nextHref = browserUrl.toString();
+    if (window.location.href !== nextHref) {
+      window.history.replaceState(null, '', nextHref);
+    }
+  }, [name]);
 
   useEffect(() => {
     const onPopState = () => {
-      const next = readUrlParams();
-      setNameState(next.name);
-      setModeState(next.mode);
+      setNameState(readNameParam());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -39,9 +42,8 @@ export function useUrlState() {
 
   return {
     name,
-    mode,
     setName,
-    setMode,
     shareUrl,
+    isLocalShareUrl,
   };
 }

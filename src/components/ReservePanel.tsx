@@ -12,14 +12,13 @@ import {
   CHECKLIST_ITEMS,
   REDUCTION_INTENTIONS,
   type ChecklistItem,
-  type GreetingMode,
 } from '../data/greetings';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { copyTextToClipboard, formatGreetingForCopy } from '../utils/share';
 
 interface ReservePanelProps {
   name: string;
-  mode: GreetingMode;
+  punchline: string;
 }
 
 type ChecklistState = Record<ChecklistItem['id'], boolean>;
@@ -30,7 +29,7 @@ const DEFAULT_CHECKLIST: ChecklistState = {
   'ten-min-break': false,
 };
 
-export function ReservePanel({ name, mode }: ReservePanelProps) {
+export function ReservePanel({ name, punchline }: ReservePanelProps) {
   const [checklist, setChecklist] = useLocalStorage<ChecklistState>(
     'svet-2027-checklist',
     DEFAULT_CHECKLIST,
@@ -65,7 +64,7 @@ export function ReservePanel({ name, mode }: ReservePanelProps) {
   };
 
   const handleCopyGreeting = async () => {
-    const text = formatGreetingForCopy({ name, mode, intention });
+    const text = formatGreetingForCopy({ name, punchline, intention });
     const ok = await copyTextToClipboard(text);
     if (ok) {
       setCopiedGreeting(true);

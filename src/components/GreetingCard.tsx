@@ -1,32 +1,40 @@
 import { useEffect, useState } from 'react';
-import { Check, Coffee, Copy, Link2, Share2, Sparkles, X } from 'lucide-react';
 import {
-  MODE_CONTENT,
-  MODES_ORDER,
-  type GreetingMode,
-} from '../data/greetings';
+  AlertTriangle,
+  Check,
+  Coffee,
+  Copy,
+  Link2,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { GREETING_CONTENT, PUNCHLINES } from '../data/greetings';
 import { copyTextToClipboard, shareOrCopyLink } from '../utils/share';
 
 interface GreetingCardProps {
   name: string;
-  mode: GreetingMode;
   shareUrl: string;
+  isLocalShareUrl: boolean;
+  punchlineIndex: number;
+  onNextPunchline: () => void;
   onNameChange: (name: string) => void;
-  onModeChange: (mode: GreetingMode) => void;
 }
 
 export function GreetingCard({
   name,
-  mode,
   shareUrl,
+  isLocalShareUrl,
+  punchlineIndex,
+  onNextPunchline,
   onNameChange,
-  onModeChange,
 }: GreetingCardProps) {
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  const content = MODE_CONTENT[mode];
   const displayName = name.trim();
+  const currentPunchline = PUNCHLINES[punchlineIndex % PUNCHLINES.length];
 
   useEffect(() => {
     if (!shareFeedback) {
@@ -45,7 +53,7 @@ export function GreetingCard({
   }, [copiedLink]);
 
   const handleShare = async () => {
-    const result = await shareOrCopyLink({ url: shareUrl, name, mode });
+    const result = await shareOrCopyLink({ url: shareUrl, name });
     if (result.method === 'web-share') {
       setShareFeedback('Ulashildi');
     } else if (result.method === 'clipboard') {
@@ -71,78 +79,62 @@ export function GreetingCard({
       />
 
       <div className="space-y-5 p-4 sm:space-y-6 sm:p-7">
-        {/* Mode switcher */}
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
-              Kim uchun tabrik?
-            </span>
-            <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
-              {content.badge}
-            </span>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Tabrik rejimi"
-            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
-          >
-            {MODES_ORDER.map((itemMode) => {
-              const active = itemMode === mode;
-              return (
-                <button
-                  key={itemMode}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onModeChange(itemMode)}
-                  className={`rounded-xl px-3 py-2 text-xs font-medium transition sm:text-sm ${
-                    active
-                      ? 'bg-stone-900 text-amber-200 shadow-sm dark:bg-amber-400 dark:text-stone-950'
-                      : 'border border-stone-200 bg-stone-50/80 text-stone-700 hover:border-stone-300 hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300 dark:hover:border-stone-700 dark:hover:bg-stone-800'
-                  }`}
-                >
-                  {MODE_CONTENT[itemMode].label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Main letter body */}
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>
-              {displayName
-                ? `${displayName}, Yangi 2027-yil muborak`
-                : 'Yangi 2027-yil muborak'}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-800 dark:text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {displayName
+                  ? `${displayName}, Yangi 2027-yil muborak`
+                  : 'Yangi 2027-yil muborak'}
+              </span>
+            </div>
+            <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+              31-dekabr · uyga qaytganlar uchun
             </span>
           </div>
 
           <h2 className="text-xl leading-snug font-semibold tracking-tight text-stone-900 sm:text-2xl dark:text-stone-50">
-            {content.headline}
+            {GREETING_CONTENT.headline}
           </h2>
 
-          {/* Real-life humor callout */}
-          <div className="rounded-xl border border-amber-500/20 bg-amber-50/80 p-3.5 text-sm leading-relaxed text-stone-700 dark:border-amber-400/15 dark:bg-amber-500/[0.07] dark:text-stone-200">
-            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
-              <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Kichik, lekin muhim tilak</span>
+          {/* Short punchline block + "Yana bitta hazil" button */}
+          <div className="rounded-xl border border-amber-500/20 bg-amber-50/80 p-3.5 dark:border-amber-400/15 dark:bg-amber-500/[0.07]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                <Coffee className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Real hayotdan</span>
+                <span className="font-mono text-[11px] font-normal text-amber-700/80 dark:text-amber-300/75">
+                  {(punchlineIndex % PUNCHLINES.length) + 1}/{PUNCHLINES.length}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onNextPunchline}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-white/80 px-2.5 py-1 text-xs font-medium text-amber-900 transition hover:border-amber-500/60 hover:bg-white dark:border-amber-400/25 dark:bg-stone-900/70 dark:text-amber-200 dark:hover:border-amber-400/50 dark:hover:bg-stone-900"
+              >
+                <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>Yana bitta hazil</span>
+              </button>
             </div>
-            <p>{content.realityLine}</p>
+
+            <p className="text-sm leading-relaxed font-medium text-stone-800 sm:text-[15px] dark:text-stone-100">
+              {currentPunchline}
+            </p>
           </div>
 
-          {/* Human warmth paragraphs */}
-          <div className="space-y-3 text-sm leading-relaxed text-stone-700 sm:text-[15px] dark:text-stone-300">
-            {content.warmMessage.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
+          {/* 1-2 short sincere wishes */}
+          <div className="space-y-2.5 text-sm leading-relaxed text-stone-700 sm:text-[15px] dark:text-stone-300">
+            {GREETING_CONTENT.warmWishes.map((wish, idx) => (
+              <p key={idx}>{wish}</p>
             ))}
           </div>
 
           <div className="border-t border-stone-200/80 pt-3.5 dark:border-stone-800/80">
             <p className="text-sm font-medium text-stone-900 dark:text-stone-100">
-              {content.closingToast}
+              {GREETING_CONTENT.closingLine}
             </p>
             <p className="mt-1 font-mono text-[11px] text-stone-500 dark:text-stone-400">
               — Svet o‘chmaydigan kun · 31.12.2026 → 2027
@@ -218,6 +210,21 @@ export function GreetingCard({
               {shareUrl}
             </span>
           </div>
+
+          {isLocalShareUrl && (
+            <div
+              role="note"
+              className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] leading-snug text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-200"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <span>
+                Bu lokal link — boshqaga yuborish uchun Vercel linkini ishlating
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </article>
